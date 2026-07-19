@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Clone</title>
+<style>
+  :root{
+    --bg:#fafafa;
+    --card:#ffffff;
+    --border:#dbdbdb;
+    --text:#262626;
+    --text-secondary:#8e8e8e;
+    --blue:#0095f6;
+    --blue-hover:#1877f2;
+    --red:#ed4956;
+    --radius:8px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+  a{text-decoration:none;color:inherit;}
+  ul{list-style:none;margin:0;padding:0;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;}
+
+  /* ---------- Top Nav ---------- */
+  .topnav{
+    position:fixed;top:0;left:0;right:0;
+    height:60px;
+    background:var(--card);
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    z-index:100;
+  }
+  .topnav-inner{
+    width:100%;max-width:975px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px;
+  }
+  .logo{
+    font-family:'Brush Script MT',cursive,serif;
+    font-size:28px;font-weight:600;letter-spacing:.5px;
+  }
+  .search-box{
+    background:#efefef;border-radius:8px;
+    padding:8px 12px;width:268px;
+    font-size:14px;color:#8e8e8e;
+    display:flex;align-items:center;gap:8px;
+  }
+  .search-box input{
+    border:none;background:transparent;outline:none;
+    width:100%;font-size:14px;color:var(--text);
+  }
+  .nav-icons{display:flex;align-items:center;gap:22px;}
+  .nav-icons svg{width:24px;height:24px;stroke:var(--text);fill:none;stroke-width:2;}
+  .avatar-sm{
+    width:24px;height:24px;border-radius:50%;
+    background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af,#515bd4);
+  }
+
+  /* ---------- Layout ---------- */
+  .layout{
+    max-width:975px;margin:0 auto;
+    padding-top:90px;
+    display:flex;gap:28px;
+    align-items:flex-start;
+  }
+  .feed-col{width:100%;max-width:470px;}
+  .side-col{width:293px;padding-top:8px;}
+
+  /* ---------- Stories ---------- */
+  .stories{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px 0;
+    margin-bottom:24px;
+    display:flex;gap:16px;
+    overflow-x:auto;
+  }
+  .story{
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    flex:0 0 auto;
+    width:74px;
+    padding:0 4px;
+  }
+  .story-ring{
+    width:56px;height:56px;border-radius:50%;
+    padding:2.5px;
+    background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .story-ring.seen{background:#dbdbdb;}
+  .story-avatar{
+    width:100%;height:100%;border-radius:50%;
+    border:2px solid var(--card);
+    background:linear-gradient(135deg,var(--sc1,#f58529),var(--sc2,#515bd4));
+  }
+  .story span{
+    font-size:12px;color:var(--text);
+    max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+
+  /* ---------- Post Card ---------- */
+  .post{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    margin-bottom:24px;
+  }
+  .post-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 14px;
+  }
+  .post-user{display:flex;align-items:center;gap:10px;}
+  .post-avatar{
+    width:32px;height:32px;border-radius:50%;
+    background:linear-gradient(135deg,var(--sc1,#f58529),var(--sc2,#515bd4));
+    border:2px solid var(--card);
+    outline:1.5px solid #e1306c;
+  }
+  .post-user-info{display:flex;flex-direction:column;line-height:1.2;}
+  .post-username{font-weight:600;font-size:14px;}
+  .post-location{font-size:12px;color:var(--text-secondary);}
+  .more-btn svg{width:18px;height:18px;}
+
+  .post-media{
+    width:100%;aspect-ratio:1/1;
+    background:linear-gradient(135deg,var(--m1,#dfe9f3),var(--m2,#c9d6ff));
+    display:flex;align-items:center;justify-content:center;
+    color:rgba(0,0,0,.35);font-size:14px;font-weight:600;letter-spacing:.5px;
+    user-select:none;
+  }
+
+  .post-actions{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 12px 0;
+  }
+  .action-left{display:flex;gap:16px;}
+  .action-icon{width:24px;height:24px;stroke:var(--text);fill:none;stroke-width:2;transition:transform .15s;}
+  .action-icon.liked{stroke:var(--red);fill:var(--red);}
+  button:active .action-icon{transform:scale(1.2);}
+
+  .post-likes{padding:6px 12px 0;font-size:14px;font-weight:600;}
+  .post-caption{padding:6px 12px 0;font-size:14px;line-height:1.4;}
+  .post-caption .cap-username{font-weight:600;margin-right:6px;}
+  .post-comments-link{padding:6px 12px 0;font-size:14px;color:var(--text-secondary);cursor:pointer;}
+  .post-time{padding:6px 12px 0;font-size:10px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.2px;}
+
+  .post-add-comment{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 12px 12px;border-top:1px solid var(--border);margin-top:10px;
+  }
+  .post-add-comment svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:2;}
+  .post-add-comment input{
+    flex:1;border:none;outline:none;font-size:14px;background:transparent;
+  }
+  .post-add-comment .post-btn{
+    color:var(--blue);font-weight:600;font-size:14px;
+    opacity:.4;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .profile-row{
+    display:flex;align-items:center;gap:14px;margin-bottom:20px;
+  }
+  .profile-avatar{
+    width:56px;height:56px;border-radius:50%;
+    background:linear-gradient(135deg,#f58529,#515bd4);
+  }
+  .profile-name{font-weight:600;font-size:14px;}
+  .profile-handle{font-size:14px;color:var(--text-secondary);}
+  .switch-link{margin-left:auto;font-size:12px;font-weight:600;color:var(--blue);}
+
+  .suggestions-header{
+    display:flex;justify-content:space-between;
+    font-size:14px;margin-bottom:14px;
+  }
+  .suggestions-header span:first-child{color:var(--text-secondary);font-weight:600;}
+  .suggestions-header span:last-child{font-weight:600;cursor:pointer;}
+
+  .suggestion-row{
+    display:flex;align-items:center;gap:12px;margin-bottom:12px;
+  }
+  .sugg-avatar{
+    width:32px;height:32px;border-radius:50%;
+    background:linear-gradient(135deg,var(--sc1,#f58529),var(--sc2,#515bd4));
+  }
+  .sugg-info{line-height:1.2;}
+  .sugg-username{font-size:14px;font-weight:600;}
+  .sugg-sub{font-size:12px;color:var(--text-secondary);}
+  .sugg-follow{margin-left:auto;font-size:12px;font-weight:600;color:var(--blue);}
+
+  .footer-links{
+    margin-top:28px;font-size:11px;color:#c7c7c7;line-height:1.8;
+  }
+  .footer-links a{margin-right:8px;}
+
+  /* ---------- Mobile Bottom Nav ---------- */
+  .bottom-nav{display:none;}
+
+  @media (max-width:935px){
+    .side-col{display:none;}
+    .feed-col{max-width:470px;margin:0 auto;}
+  }
+  @media (max-width:600px){
+    .search-box{display:none;}
+    .topnav-inner{padding:0 12px;}
+    .layout{padding:66px 8px 70px;}
+    .post{border-left:none;border-right:none;border-radius:0;margin-left:-8px;margin-right:-8px;width:calc(100% + 16px);}
+    .stories{border-left:none;border-right:none;border-radius:0;margin-left:-8px;margin-right:-8px;width:calc(100% + 16px);}
+    .bottom-nav{
+      display:flex;position:fixed;bottom:0;left:0;right:0;
+      background:var(--card);border-top:1px solid var(--border);
+      height:50px;align-items:center;justify-content:space-around;
+      z-index:100;
+    }
+    .bottom-nav svg{width:24px;height:24px;stroke:var(--text);fill:none;stroke-width:2;}
+    .bottom-nav .avatar-sm{width:24px;height:24px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<header class="topnav">
+  <div class="topnav-inner">
+    <div class="logo">Instagram</div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" stroke="#8e8e8e" fill="none" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search">
+    </div>
+    <div class="nav-icons">
+      <svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M20.8 4.6c-1.8-1.8-4.7-1.8-6.5 0L12 6.9l-2.3-2.3c-1.8-1.8-4.7-1.8-6.5 0-1.8 1.8-1.8 4.7 0 6.5L12 20.4l8.8-9.3c1.8-1.8 1.8-4.7 0-6.5z"/></svg>
+      <div class="avatar-sm"></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- Feed -->
+  <main class="feed-col">
+
+    <!-- Stories -->
+    <div class="stories" id="stories"></div>
+
+    <!-- Posts -->
+    <div id="feed"></div>
+
+  </main>
+
+  <!-- Sidebar -->
+  <aside class="side-col">
+    <div class="profile-row">
+      <div class="profile-avatar"></div>
+      <div>
+        <div class="profile-name">ayush.codes</div>
+        <div class="profile-handle">Ayush Kumar</div>
+      </div>
+      <span class="switch-link">Switch</span>
+    </div>
+
+    <div class="suggestions-header">
+      <span>Suggested for you</span>
+      <span>See All</span>
+    </div>
+    <div id="suggestions"></div>
+
+    <div class="footer-links">
+      <a href="#">About</a><a href="#">Help</a><a href="#">Press</a><a href="#">API</a><a href="#">Jobs</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Locations</a><a href="#">Language</a>
+      <br><br>© 2026 INSTACLONE
+    </div>
+  </aside>
+</div>
+
+<!-- Mobile bottom nav -->
+<nav class="bottom-nav">
+  <svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+  <svg viewBox="0 0 24 24"><path d="M20.8 4.6c-1.8-1.8-4.7-1.8-6.5 0L12 6.9l-2.3-2.3c-1.8-1.8-4.7-1.8-6.5 0-1.8 1.8-1.8 4.7 0 6.5L12 20.4l8.8-9.3c1.8-1.8 1.8-4.7 0-6.5z"/></svg>
+  <div class="avatar-sm"></div>
+</nav>
+
+<script>
+  // ---------- Data ----------
+  const gradients = [
+    ['#f58529','#515bd4'],['#dd2a7b','#8134af'],['#feda75','#d62976'],
+    ['#4f5bd5','#962fbf'],['#f09433','#bc1888'],['#405de6','#c13584']
+  ];
+  const mediaGradients = [
+    ['#dfe9f3','#c9d6ff'],['#fbc2eb','#a6c1ee'],['#84fab0','#8fd3f4'],
+    ['#a1c4fd','#c2e9fb'],['#ffecd2','#fcb69f'],['#f6d365','#fda085']
+  ];
+
+  const storyNames = ["your_story","dev.diaries","priya_","rahul.k","studio_x","travel.log","foodie_in","artby.me","musicvibe"];
+  const posts = [
+    {user:"dev.diaries", loc:"Bengaluru, India", caption:"Shipping features on a Sunday. Some things never change 💻", likes:1284, comments:32, time:"2 HOURS AGO"},
+    {user:"studio_x", loc:"Mumbai, Maharashtra", caption:"New workspace, same chaos. Grateful for this crew 🎬", likes:842, comments:14, time:"5 HOURS AGO"},
+    {user:"travel.log", loc:"Manali, Himachal Pradesh", caption:"Mountains don't ask questions, they just listen 🏔️", likes:5310, comments:120, time:"1 DAY AGO"},
+    {user:"foodie_in", loc:"Delhi", caption:"When the chai is right, the whole day is right ☕", likes:673, comments:22, time:"1 DAY AGO"},
+  ];
+  const suggestions = [
+    {user:"kritika.codes", sub:"Followed by rahul.k + 3 more"},
+    {user:"nikhil_designs", sub:"New to Instagram"},
+    {user:"aarav.builds", sub:"Followed by studio_x"},
+    {user:"meera.writes", sub:"Suggested for you"},
+    {user:"vikram.travel", sub:"Followed by priya_"},
+  ];
+
+  // ---------- Render Stories ----------
+  const storiesEl = document.getElementById('stories');
+  storyNames.forEach((name,i)=>{
+    const [c1,c2] = gradients[i % gradients.length];
+    const div = document.createElement('div');
+    div.className = 'story';
+    div.innerHTML = `
+      <div class="story-ring ${i===0?'seen':''}">
+        <div class="story-avatar" style="--sc1:${c1};--sc2:${c2}"></div>
+      </div>
+      <span>${name}</span>
+    `;
+    storiesEl.appendChild(div);
+  });
+
+  // ---------- Render Feed ----------
+  const feedEl = document.getElementById('feed');
+  posts.forEach((p,i)=>{
+    const [sc1,sc2] = gradients[i % gradients.length];
+    const [m1,m2] = mediaGradients[i % mediaGradients.length];
+    const card = document.createElement('div');
+    card.className = 'post';
+    card.innerHTML = `
+      <div class="post-header">
+        <div class="post-user">
+          <div class="post-avatar" style="--sc1:${sc1};--sc2:${sc2}"></div>
+          <div class="post-user-info">
+            <span class="post-username">${p.user}</span>
+            <span class="post-location">${p.loc}</span>
+          </div>
+        </div>
+        <button class="more-btn">
+          <svg viewBox="0 0 24 24" stroke="#262626" fill="none" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+        </button>
+      </div>
+
+      <div class="post-media" style="--m1:${m1};--m2:${m2}">POST IMAGE</div>
+
+      <div class="post-actions">
+        <div class="action-left">
+          <button class="like-btn">
+            <svg class="action-icon" viewBox="0 0 24 24"><path d="M20.8 4.6c-1.8-1.8-4.7-1.8-6.5 0L12 6.9l-2.3-2.3c-1.8-1.8-4.7-1.8-6.5 0-1.8 1.8-1.8 4.7 0 6.5L12 20.4l8.8-9.3c1.8-1.8 1.8-4.7 0-6.5z"/></svg>
+          </button>
+          <button>
+            <svg class="action-icon" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5H4l3-3.2a8.5 8.5 0 1114-5.3z"/></svg>
+          </button>
+          <button>
+            <svg class="action-icon" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </button>
+        </div>
+        <button class="save-btn">
+          <svg class="action-icon" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        </button>
+      </div>
+
+      <div class="post-likes">${p.likes.toLocaleString()} likes</div>
+      <div class="post-caption"><span class="cap-username">${p.user}</span>${p.caption}</div>
+      <div class="post-comments-link">View all ${p.comments} comments</div>
+      <div class="post-time">${p.time}</div>
+
+      <div class="post-add-comment">
+        <svg viewBox="0 0 24 24" stroke="#262626" fill="none" stroke-width="2"><circle cx="12" cy="9" r="3.2"/><path d="M4 20c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>
+        <input type="text" placeholder="Add a comment...">
+        <span class="post-btn">Post</span>
+      </div>
+    `;
+    feedEl.appendChild(card);
+
+    // Like button interactivity
+    const likeBtn = card.querySelector('.like-btn .action-icon');
+    const likesCountEl = card.querySelector('.post-likes');
+    let liked = false;
+    card.querySelector('.like-btn').addEventListener('click', ()=>{
+      liked = !liked;
+      likeBtn.classList.toggle('liked', liked);
+      likesCountEl.textContent = (liked ? p.likes+1 : p.likes).toLocaleString() + ' likes';
+    });
+
+    // Save button interactivity
+    const saveBtn = card.querySelector('.save-btn .action-icon');
+    card.querySelector('.save-btn').addEventListener('click', ()=>{
+      saveBtn.style.fill = saveBtn.style.fill === 'rgb(38, 38, 38)' ? 'none' : '#262626';
+    });
+
+    // Comment "Post" button enable/disable
+    const input = card.querySelector('input[type="text"]');
+    const postBtn = card.querySelector('.post-btn');
+    input.addEventListener('input', ()=>{
+      postBtn.style.opacity = input.value.trim().length ? '1' : '.4';
+    });
+  });
+
+  // ---------- Render Suggestions ----------
+  const suggEl = document.getElementById('suggestions');
+  suggestions.forEach((s,i)=>{
+    const [c1,c2] = gradients[(i+2) % gradients.length];
+    const row = document.createElement('div');
+    row.className = 'suggestion-row';
+    row.innerHTML = `
+      <div class="sugg-avatar" style="--sc1:${c1};--sc2:${c2}"></div>
+      <div class="sugg-info">
+        <div class="sugg-username">${s.user}</div>
+        <div class="sugg-sub">${s.sub}</div>
+      </div>
+      <span class="sugg-follow">Follow</span>
+    `;
+    suggEl.appendChild(row);
+  });
+</script>
+</body>
+</html>
